@@ -17,6 +17,14 @@ namespace xsmbsocket.Lotterys.Repositories
         private readonly string _connectionString;
         public XoSoRepository(string connectionString) { _connectionString = connectionString; }
 
+        public async Task<IEnumerable<XoSoResult>> GetDrawsAsync(DateTime start, DateTime end, CancellationToken token)
+        {
+            await using var connection = new SqlConnection(_connectionString);
+            return await connection.QueryAsync<XoSoResult>(new CommandDefinition(@"
+                SELECT Region, ProvinceCode, ProvinceName, DrawDate FROM dbo.XoSoResults
+                WHERE DrawDate >= @start AND DrawDate < @end", new { start, end }, cancellationToken: token));
+        }
+
         public Task<bool> FillMissingPrizesAsync(XoSoResult result, CancellationToken cancellationToken)
             => WriteAsync(result, WriteMode.FillMissing, cancellationToken);
 

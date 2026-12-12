@@ -27,6 +27,15 @@ namespace xsmbsocket.Services
         {
             var station = Aliases.FirstOrDefault(a => a.Any(x => Key(x) == Key(result.ProvinceCode)))
                 ?? Aliases.FirstOrDefault(a => a.Any(x => Key(x) == Key(result.ProvinceName)));
+            // DL is shared with Đà Lạt. Older Sunday draws were saved as Đắk Lắk.
+            if (Key(result.ProvinceName) == "dalat" ||
+                (Key(result.ProvinceCode) == "dl" && result.DrawDate.DayOfWeek == DayOfWeek.Sunday))
+            {
+                station = null;
+                result.Region = "Miền Nam";
+                result.ProvinceName = "Đà Lạt";
+                result.ProvinceCode = "DL";
+            }
             if (station != null) { result.ProvinceCode = station[0]; result.ProvinceName = station[1]; }
             result.Region = Key(result.Region) switch {
                 "mb" or "mienbac" => "Miền Bắc", "mn" or "miennam" => "Miền Nam",

@@ -68,6 +68,7 @@ namespace xsmbsocket
             );
             // kết nối sql server kiểu ado
             services.Configure<ConnectionStrings>(Configuration.GetSection("ConnectionStrings"));
+            services.Configure<TelegramSettings>(Configuration.GetSection("Telegram"));
             services.AddTransient<AdoXoSoDB>();
             services.AddSingleton<RedisService>();
             services.AddLotteryModule();
@@ -77,6 +78,7 @@ namespace xsmbsocket
             services.AddHostedService<ClientCleanupService>();
             services.AddHostedService<HeartbeatService>();
             services.AddHostedService<LotteryResultCleanupService>();
+            services.AddHostedService<LotteryBackfillService>();
             services.AddControllers();
             services.AddScoped<XoSoRepository>(sp =>
                 new XoSoRepository(
